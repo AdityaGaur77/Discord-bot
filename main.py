@@ -9,6 +9,7 @@ from aiohttp import web
 import aiohttp
 from services.database import Database
 import services.ftc_client as ftc
+from cogs.onboarding import team_number_view
 
 load_dotenv()
 
@@ -44,6 +45,7 @@ class FTCBot(commands.Bot):
             "cogs.countdown",
             "cogs.meetings",
             "cogs.scouting",
+            "cogs.onboarding",
             "cogs.help_cog",
         ]
         for cog in cogs:
@@ -109,9 +111,11 @@ class FTCBot(commands.Bot):
             public_embed.set_thumbnail(url=member.display_avatar.url)
             public_embed.set_footer(text=f"{member.guild.name} • FTC Team Assistant")
 
+            # Button that lets the member set their team number → gets them a team role.
+            team_view = team_number_view(member.guild.id)
+
             channel = member.guild.system_channel
-            if channel and channel.permissions_for(member.guild.me).send_messages:
-                await channel.send(embed=public_embed)
+            channel_ok = channel and channel.permissions_for(member.guild.me).send_messages
 
             # Private DM with full getting-started guide
             dm_embed = discord.Embed(
@@ -141,16 +145,34 @@ class FTCBot(commands.Bot):
                 inline=False,
             )
             dm_embed.add_field(
+                name="Get Your Team Role",
+                value=(
+                    "Tap **Set Team Number** below to tell me your team number — "
+                    "I'll give you a role named after it. You can also run `/setteam` "
+                    "in the server at any time."
+                ),
+                inline=False,
+            )
+            dm_embed.add_field(
                 name="Help",
                 value="`/help` — full command list | `/features` — overview",
                 inline=False,
             )
             dm_embed.set_footer(text="FTC Team Assistant Bot — /help for all commands")
 
+            dm_ok = True
             try:
-                await member.send(embed=dm_embed)
+                await member.send(embed=dm_embed, view=team_view)
             except discord.Forbidden:
-                pass  # DMs disabled — public greeting already sent
+                dm_ok = False  # DMs disabled — fall back to the public channel
+
+            # Always post the public greeting; include the team-number button there
+            # only when we couldn't reach the member via DM.
+            if channel_ok:
+                await channel.send(
+                    embed=public_embed,
+                    view=None if dm_ok else team_number_view(member.guild.id),
+                )
 
         except Exception as e:
             log.error("Error in on_member_join for %s: %s", member, e)

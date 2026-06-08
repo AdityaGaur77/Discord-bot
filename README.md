@@ -10,6 +10,7 @@ A Discord bot for **FIRST Tech Challenge (FTC)** teams. Manage roles, tasks, mee
 |---|---|
 | 🔭 Live FTC Data | `/ftc team`, `/ftc event`, `/ftc rankings`, `/ftc scores`, `/ftc schedule`, `/ftc awards` |
 | 🎭 Role Management | `/role join`, `/role assign`, `/role remove`, `/role list` |
+| 👋 Onboarding | New members are asked for their team number on join and given a role named after it — also via `/setteam` |
 | 📋 Task Tracking | `/task add`, `/task list`, `/task done`, `/task assign` |
 | 📋 Meetings | `/meeting start`, `/meeting end`, `/meeting summary` |
 | 📓 Engineering Notebook | `/buildlog`, `/codelog`, `/cadlog`, `/notebook summary` |
